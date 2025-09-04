@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MI BAR DIGITAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .invoice-item {
+            transition: all 0.3s ease;
+        }
+        .invoice-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">MI BAR DIGITAL</h1>
+            <p class="text-gray-300">Sistema de Pedidos para el Bar Escolar</p>
+        </header>
+
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800">Datos del Estudiante</h2>
+            <form id="student-form">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Nombre del Estudiante</label>
+                    <input type="text" id="nombre" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Grado</label>
+                    <input type="text" id="grado" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Sección</label>
+                    <input type="text" id="seccion" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800">Menú del Bar Escolar</h2>
+            <div id="menu-items"></div>
+        </div>
+
+        <div class="text-center">
+            <button id="generate-invoice" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg transition duration-300 mr-4">
+                Generar Factura
+            </button>
+            <button id="notify-payment" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ml-4" style="display: none;">
+                Notificar Pago Cada 3 Días Hasta Fin del Mes
+            </button>
+        </div>
+
+        <div id="invoice-section" class="mt-8 p-6 bg-white rounded-lg shadow-lg" style="display: none;">
+            <h2 id="invoice-title" class="text-2xl font-semibold mb-4 text-gray-800"></h2>
+            <div id="invoice-items" class="mb-4"></div>
+            <div class="border-t pt-4">
+                <p id="total-amount" class="text-xl font-bold text-right"></p>
+                <p class="text-sm text-gray-600 mt-2">Tienes un límite de 15 días para pagar</p>
+            </div>
+        </div>
+
+        <div id="notification-message" class="mt-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded-lg" style="display: none;">
+            Se notificará el pago cada 3 días hasta el final del mes. Gracias por tu orden.
+        </div>
+    </div>
+
+    <script>
+        const productos = {
+            "Pizza": 40,
+            "Hot Dog": 40,
+            "Almuerzo": 150,
+            "Quesillo": 30,
+            "Refresco": 25,
+            "Pastel": 60
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const menuContainer = document.getElementById('menu-items');
+
+            for (const [producto, precio] of Object.entries(productos)) {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'bg-gray-50 p-4 rounded-lg mb-4 invoice-item';
+                itemDiv.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center">
+                            <img src="https://placehold.co/64x64" alt="Imagen de ${producto}" class="w-16 h-16 mr-4 rounded" />
+                            <div>
+                                <h3 class="font-semibold text-lg">${producto}</h3>
+                                <p class="text-gray-600">C$${precio}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <button type="button" class="decrease-btn bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded-md mr-2">-</button>
+                            <input type="number" class="quantity-input w-16 px-2 py-1 border border-gray-300 rounded-md text-center" value="0" min="0" />
+                            <button type="button" class="increase-btn bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded-md ml-2">+</button>
+                        </div>
+                    </div>
+                `;
+                menuContainer.appendChild(itemDiv);
+            }
+
+            document.querySelectorAll('.decrease-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const input = this.parentElement.querySelector('.quantity-input');
+                    let value = parseInt(input.value);
+                    if (value > 0) value--;
+                    input.value = value;
+                });
+            });
+
+            document.querySelectorAll('.increase-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const input = this.parentElement.querySelector('.quantity-input');
+                    let value = parseInt(input.value);
+                    value++;
+                    input.value = value;
+                });
+            });
+        });
+
+        document.getElementById('generate-invoice').addEventListener('click', function () {
+            const nombre = document.getElementById('nombre').value.trim();
+            const grado = document.getElementById('grado').value.trim();
+            const seccion = document.getElementById('seccion').value.trim();
+
+            if (nombre === '') {
+                alert('Debes ingresar el nombre del estudiante antes de generar la factura.');
+                return;
+            }
+
+            let total = 0;
+            const invoiceItems = document.getElementById('invoice-items');
+            invoiceItems.innerHTML = '';
+
+            document.querySelectorAll('.quantity-input').forEach((input, index) => {
+                const producto = Object.keys(productos)[index];
+                const cantidad = parseInt(input.value);
+                if (cantidad > 0) {
+                    const precio = productos[producto];
+                    const subtotal = cantidad * precio;
+                    total += subtotal;
+
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'flex justify-between py-2';
+                    itemDiv.innerHTML = `<span>${producto} x ${cantidad}</span><span>C$${subtotal}</span>`;
+                    invoiceItems.appendChild(itemDiv);
+                }
+            });
+
+            if (total > 0) {
+                document.getElementById('invoice-title').textContent = `Factura de ${nombre}`;
+                document.getElementById('total-amount').textContent = `TOTAL A PAGAR: C$${total}`;
+
+                document.getElementById('invoice-section').style.display = 'block';
+                document.getElementById('notify-payment').style.display = 'inline-block';
+                document.getElementById('notification-message').style.display = 'none';
+            } else {
+                alert('Selecciona al menos un producto para generar la factura.');
+            }
+        });
+
+        document.getElementById('notify-payment').addEventListener('click', function () {
+            document.getElementById('notification-message').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
